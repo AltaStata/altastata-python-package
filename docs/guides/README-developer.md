@@ -4,7 +4,7 @@
 > **Scheme:** `1.0.YYYYMMDD.N` = bundled Java/BSL tag `vYYYY.MM.DD`, last digit =
 > wheel build that day (easy to increment; Java stays on the BSL date). See
 > [VERSIONING.md](VERSIONING.md).
-> In-tree `setup.py`: **1.0.20261109.1** (Java **`2026.11.09`**).
+> In-tree `setup.py`: **1.0.20261203.1** (Java **`2026.12.03`**).
 
 ## Prerequisites
 

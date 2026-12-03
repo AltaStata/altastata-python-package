@@ -1,8 +1,16 @@
 # AltaStata Python package
 
-Python SDK for the AltaStata sovereign data fabric: run AI/ML workloads and data pipelines as an AltaStata user, with per-file encryption on AWS, Azure, GCP, IBM, MinIO, POSIX, and hybrid backends.
+**Sovereign Data Fabric** for any storage — S3, Azure, GCP, Posix, IBM, MinIO, Fusion, and more.
+
+Organizations exchange data with partners, store it in clouds under foreign jurisdiction, and send it to AI data centers to use external GPUs. How do you keep sovereignty on someone else’s territory? Through **per-file cryptographic control**. But encryption usually slows pipelines — and most tools cannot work on encrypted data.
+
+AltaStata is built for that gap: end-to-end, per-file protection **without losing speed** across data pipelines and the AI supply chain. **Post-quantum** cryptography (ML-KEM / ML-DSA) is available in **Enterprise**; Community uses RSA. With **data compression**, you can even **boost throughput** and **lower storage costs**.
+
+This repository is the **Python SDK** for that fabric: run AI/ML workloads and data pipelines as an AltaStata user on AWS, Azure, GCP, IBM, MinIO, POSIX, and hybrid backends.
 
 Integrations: **fsspec**, **PyTorch**, **TensorFlow**, **LangChain**, **AI Agents**, **Databricks**, **Snowflake** (via S3), **boto3/S3 CLI**, **gRPC**, and a bundled **Web UI User Console**.
+
+Full platform (Java/BSL source, Hadoop/Spark, releases): [sovereign-data-fabric](https://github.com/AltaStata/sovereign-data-fabric).
 
 Cookbooks: [INTEGRATIONS.md](https://github.com/AltaStata/altastata-python-package/blob/main/docs/guides/INTEGRATIONS.md) · Account setup: [USER_SETUP_GUIDE.md](https://github.com/AltaStata/altastata-python-package/blob/main/docs/guides/USER_SETUP_GUIDE.md)
 

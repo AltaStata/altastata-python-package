@@ -64,6 +64,43 @@ s3.put_object(Bucket="altastata-bucket", Key="hello.txt", Body=b"hi")
 f.install_aws_env()   # AWS_* for !aws s3 ls in Jupyter
 ```
 
+### Share / revoke via virtual object tags
+
+Share is **not** a copy into another user’s bucket. The S3 gateway maps AltaStata
+ACL to **virtual** object tags (`get_object_tagging` / `put_object_tagging`).
+Tags are a view over metadata — not stored as real S3 tags. Same semantics as
+the Java [HOWTO Share / Revoke (S3)](https://github.com/AltaStata/sovereign-data-fabric/blob/main/docs/guides/HOWTO.md#share).
+
+```python
+s3 = f.boto3_s3()
+bucket = "altastata-bucket"
+key = "Public/inbox/report.pdf"
+
+# Read owner / readers (single object key only)
+tags = {t["Key"]: t["Value"] for t in s3.get_object_tagging(Bucket=bucket, Key=key)["TagSet"]}
+# tags["owner"], tags["readers"]  (space-separated usernames)
+
+# Grant readers — exactly one of readers_to_add or readers_to_revoke per PUT
+s3.put_object_tagging(
+    Bucket=bucket,
+    Key=key,
+    Tagging={"TagSet": [{"Key": "readers_to_add", "Value": "alice222"}]},
+)
+
+# Revoke
+s3.put_object_tagging(
+    Bucket=bucket,
+    Key=key,
+    Tagging={"TagSet": [{"Key": "readers_to_revoke", "Value": "alice222"}]},
+)
+```
+
+A key ending in `/` applies to the subtree. Do not PUT `owner` or `readers`
+(GET-only; PUT → `InvalidTag`). Prefer `share_files` / `revoke_reader_access`
+on `AltaStataFunctions` when you are not on the S3 path — see [HOWTO.md](HOWTO.md).
+
+Live check: `scripts/test-object-tagging.py` (needs `ALTASTATA_ACCOUNT_DIR` + `boto3`).
+
 ### Snowflake
 
 Snowflake can read AltaStata-backed objects through the S3-compatible gateway:

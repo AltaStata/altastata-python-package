@@ -127,6 +127,9 @@ bobAmazon.share_paths(
 
 Entire subtree under one prefix — see [Prefix / subtree](#prefix--subtree).
 
+**S3 / boto3.** Share via virtual object tagging (`readers_to_add`), not a copy
+into another bucket — see [INTEGRATIONS.md](INTEGRATIONS.md#share--revoke-via-virtual-object-tags).
+
 ---
 
 ## Revoke
@@ -154,6 +157,9 @@ bobAmazon.revoke_paths(
     ["alice222"],
 )
 ```
+
+**S3 / boto3.** `readers_to_revoke` via `put_object_tagging` — same
+[INTEGRATIONS.md](INTEGRATIONS.md#share--revoke-via-virtual-object-tags) section.
 
 ---
 

@@ -7,6 +7,8 @@ AltaStata command-line interface.
     altastata account create --type rsa --password 'secret' --out ~/.altastata/accounts/amazon.rsa.alice
     altastata account create --type pqc --password 'secret' --out ~/.altastata/accounts/amazon.pqc.bob --name amazon.pqc.bob
     altastata account change-password --account-dir ~/.altastata/accounts/amazon.rsa.alice
+    altastata account import-admin-kit --account-dir ~/.altastata/accounts/amazon.rsa.alice --zip kit.admin.zip
+    altastata account import-ciso --account-dir ~/.altastata/accounts/google.rsa.rcapi.alice --zip kit.rcapi.zip
     altastata grpc-server
     altastata mcp
 """
@@ -19,6 +21,7 @@ import os
 import sys
 from typing import List, Optional
 
+from .account_kits import install_admin_kit, install_ciso_kit
 from .account_setup import change_account_password, create_account
 from .grpc_client import GrpcEndpoint
 
@@ -33,6 +36,9 @@ Commands:
   account create       Generate RSA/PQC/HPCS account keys (no Desktop UI)
   account change-password
                        Re-encrypt private keys under a new password (RSA/PQC)
+  account import-admin-kit
+                       Unpack an Admin kit zip into an account folder
+  account import-ciso  Unpack a CISO RCAPI zip into an account folder
   grpc-server          Start the bundled gRPC / Console gateway (:9877)
   mcp                  Run the bundled services jar as an MCP stdio server
 
@@ -42,6 +48,12 @@ Examples:
 
   altastata account change-password \\
     --account-dir ~/.altastata/accounts/amazon.rsa.alice
+
+  altastata account import-admin-kit \\
+    --account-dir ~/.altastata/accounts/amazon.rsa.alice --zip kit.admin.zip
+
+  altastata account import-ciso \\
+    --account-dir ~/.altastata/accounts/google.rsa.rcapi.alice --zip kit.rcapi.zip
 
   altastata grpc-server
   altastata mcp --account-dir ~/.altastata/accounts/amazon.rsa.alice
@@ -171,6 +183,38 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     change_pw.add_argument("--no-auto-start", action="store_true")
 
+    import_admin = account_sub.add_parser(
+        "import-admin-kit",
+        help="Unpack an Admin kit zip (*user.properties, and Enterprise license files)",
+    )
+    import_admin.add_argument(
+        "--account-dir",
+        required=True,
+        help="Account directory that already holds local keys (created if missing)",
+    )
+    import_admin.add_argument(
+        "--zip",
+        dest="zip_path",
+        required=True,
+        help="Admin kit zip from the org admin",
+    )
+
+    import_ciso = account_sub.add_parser(
+        "import-ciso",
+        help="Unpack a CISO RCAPI zip (rcapi.properties and credential files)",
+    )
+    import_ciso.add_argument(
+        "--account-dir",
+        required=True,
+        help="Account directory (created if missing)",
+    )
+    import_ciso.add_argument(
+        "--zip",
+        dest="zip_path",
+        required=True,
+        help="CISO zip from the HSM operator",
+    )
+
     server = sub.add_parser(
         "grpc-server",
         help="Start the bundled local gRPC / Console gateway (same as altastata-grpc-server)",
@@ -212,6 +256,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             return _cmd_account_create(args)
         if args.account_command == "change-password":
             return _cmd_account_change_password(args)
+        if args.account_command == "import-admin-kit":
+            return _cmd_account_import_admin_kit(args)
+        if args.account_command == "import-ciso":
+            return _cmd_account_import_ciso(args)
     if args.command == "grpc-server":
         from .grpc_server import main as grpc_server_main
 
@@ -268,9 +316,37 @@ def _cmd_account_create(args: argparse.Namespace) -> int:
     for name in sorted(result.account_files):
         print(f"  - {name} ({len(result.account_files[name])} bytes)")
     print()
-    print("Next: send public key material to your org admin and place the")
-    print("returned *user.properties file in the same directory, then:")
+    print("Next: send public key material to your org admin, then install")
+    print("the Admin files in this directory. Either copy the returned")
+    print("*user.properties file (Enterprise: also license.jwt and org-ca.pem)")
+    print("or import the Admin kit zip:")
+    print(
+        "  altastata account import-admin-kit "
+        f'--account-dir "{os.path.abspath(args.out)}" --zip KIT.admin.zip'
+    )
+    print("Then:")
     print(f'  AltaStataFunctions.from_account_dir("{os.path.abspath(args.out)}", password=...)')
+    return 0
+
+
+def _cmd_account_import_admin_kit(args: argparse.Namespace) -> int:
+    try:
+        installed = install_admin_kit(args.zip_path, args.account_dir)
+    except Exception as exc:
+        print(f"account import-admin-kit failed: {exc}", file=sys.stderr)
+        return 1
+    print(f"Installed Admin kit into {installed.parent}")
+    print(f"Properties: {installed.name}")
+    return 0
+
+
+def _cmd_account_import_ciso(args: argparse.Namespace) -> int:
+    try:
+        account_dir = install_ciso_kit(args.zip_path, args.account_dir)
+    except Exception as exc:
+        print(f"account import-ciso failed: {exc}", file=sys.stderr)
+        return 1
+    print(f"Installed CISO kit into {account_dir}")
     return 0
 
 

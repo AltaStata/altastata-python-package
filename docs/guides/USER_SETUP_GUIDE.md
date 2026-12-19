@@ -1,24 +1,20 @@
 # AltaStata Python — User Account Setup
 
-Create keys (Desktop UI or CLI below), send the **public key** to your admin,
-drop `*user.properties` next to your keys. One account folder for **Python**,
-**Java**, **Scala**, **S3**, and **gRPC**.
+Create keys (RCAPI: skip local key creation), send the **public key** to
+your org admin, then install the Admin files next to your keys.
+Admin sends `*user.properties` (Enterprise also `license.jwt` /
+`org-ca.pem`) or an Admin kit zip. RCAPI users also install a CISO zip.
+The same account folder works for Python, Java, Scala, S3, and gRPC.
 
-Desktop UI:
+Desktop UI and Admin Tool:
 [USER_SETUP_GUIDE](https://github.com/AltaStata/sovereign-data-fabric/blob/main/docs/guides/USER_SETUP_GUIDE.md)
-· Admins:
-[ADMIN_TOOL_GUIDE](https://github.com/AltaStata/sovereign-data-fabric/blob/main/docs/guides/ADMIN_TOOL_GUIDE.md)
+·
+[ADMIN_TOOL_GUIDE](https://github.com/AltaStata/sovereign-data-fabric/blob/main/docs/guides/ADMIN_TOOL_GUIDE.md).
+RCAPI on the HSM host:
+[RCAPI_SETUP.md](https://github.com/AltaStata/sovereign-data-fabric/blob/main/altastata-admin/scripts/RCAPI_SETUP.md).
 
-## Getting started
-
-| Step | Who | What to do |
-|------|-----|------------|
-| **1. Keys** | You | [Desktop UI](https://github.com/AltaStata/sovereign-data-fabric/blob/main/docs/guides/USER_SETUP_GUIDE.md#desktop-ui-altastata-ui) or [Create keys using CLI](#create-keys-cli--sdk) below. Send the **public key** to your org admin. |
-| **2. Provision** | Org admin | [Admin Tool](https://github.com/AltaStata/sovereign-data-fabric/blob/main/docs/guides/ADMIN_TOOL_GUIDE.md) output: `~/.altastata/admin/properties.<cloud>/` ([§3.2](https://github.com/AltaStata/sovereign-data-fabric/blob/main/docs/guides/ADMIN_TOOL_GUIDE.md#32-output-paths)); send `*user.properties` to the user. |
-| **3. Account directory** | You | Drop `*user.properties` in `~/.altastata/accounts/<name>/` next to your keys → **Connect from Python** below. Paths & logs: [USER_SETUP](https://github.com/AltaStata/sovereign-data-fabric/blob/main/docs/guides/USER_SETUP_GUIDE.md#where-files-live). |
-
-Backends include cloud object storage and **POSIX / LocalFS**
-([ADMIN_TOOL_GUIDE §3.3](https://github.com/AltaStata/sovereign-data-fabric/blob/main/docs/guides/ADMIN_TOOL_GUIDE.md#33-evaluate-on-local-disk-posix--localfs)).
+Put the files in `~/.altastata/accounts/<name>/`. The folder name is yours
+to choose. The zip file name is only a delivery label.
 
 ## Create keys (CLI / SDK)
 
@@ -42,7 +38,8 @@ altastata account change-password --account-dir ~/.altastata/accounts/amazon.rsa
 
 Use a **new** `--out` directory; send only the **public** key to the admin.
 In scripts, prefer `--password-env` variants. `change-password` re-encrypts
-keys on disk only (no `*user.properties` yet).
+keys on disk only. RCAPI keys stay on the HSM host; create the empty account
+folder, then install the Admin files and the CISO zip.
 
 ### Python SDK
 
@@ -69,6 +66,55 @@ with AccountSetupClient.connect() as client:
     result.write_to("~/.altastata/accounts/amazon.pqc.bob")
 ```
 
+## Install the Admin files
+
+Copy the files Admin sent, or import the Admin kit zip. Both put the same
+files in the account folder.
+
+- Community: copy `*user.properties` next to your keys.
+- Enterprise / eval: also copy `license.jwt` and `org-ca.pem`.
+
+```bash
+altastata account import-admin-kit \
+  --account-dir ~/.altastata/accounts/amazon.rsa.alice \
+  --zip ~/Downloads/altastata-myorg-alice.admin.zip
+```
+
+```python
+from altastata import install_admin_kit
+
+install_admin_kit(
+    "~/Downloads/altastata-myorg-alice.admin.zip",
+    "~/.altastata/accounts/amazon.rsa.alice",
+)
+```
+
+Import writes `*.user.properties` and, when the zip has them,
+`license.jwt` and `org-ca.pem`. Existing local keys stay in place.
+A previous `*.user.properties` in that folder is replaced.
+
+## Install the CISO zip (RCAPI)
+
+CISO sends `altastata-{org}-{user}.rcapi.zip` with `rcapi.properties`,
+`rcapi-user.key`, `rcapi-ca.crt`, `rcapi-client.crt`, and `rcapi-client.key`.
+Import the zip, or copy those five files into the account folder.
+Import order relative to the Admin files does not matter.
+
+```bash
+altastata account import-ciso \
+  --account-dir ~/.altastata/accounts/google.rsa.rcapi.alice \
+  --zip ~/Downloads/altastata-myorg-alice.rcapi.zip
+```
+
+```python
+from altastata import install_ciso_kit
+
+install_ciso_kit(
+    "~/Downloads/altastata-myorg-alice.rcapi.zip",
+    "~/.altastata/accounts/google.rsa.rcapi.alice",
+)
+```
+
 ## Connect from Python
 
 ```python
@@ -76,15 +122,14 @@ from altastata import AltaStataFunctions
 
 f = AltaStataFunctions.from_account_dir(
     "~/.altastata/accounts/amazon.rsa.alice",
-    password="your-password",  # "" for HPCS / HSM
+    password="your-password",  # "" for HPCS / HSM / RCAPI
 )
 ```
 
 **Key types:** RSA — `private.key` + `public.key` + password. PQC — Kyber/Dilithium
 files + password. HPCS — `hpcs-privkey.blob`, `hpcs.marker`, empty password.
-HSM — `*user.properties` only, empty password.
-
-Enterprise / eval: also `license.jwt` and `org-ca.pem` — [ENTERPRISE.md](ENTERPRISE.md).
+HSM — Admin files only, empty password. RCAPI — Admin files plus CISO files,
+empty password.
 
 ### Inline credentials
 
@@ -98,10 +143,15 @@ altastata_functions = AltaStataFunctions.from_credentials(
 )
 ```
 
+Enterprise and RCAPI uploads use `from_upload` with the file map
+(`license.jwt`, `org-ca.pem`, and for RCAPI the CISO files). See
+[PYTHON_API.md](PYTHON_API.md) and [ENTERPRISE.md](ENTERPRISE.md).
+
 ## Security notes
 
 - Never share private keys or commit account folders / passwords to git.
-- Passphrase at every login (RSA/PQC); empty for HPCS.
+- Passphrase at every login (RSA/PQC); empty for HPCS / HSM / RCAPI.
+- CISO login keys stay with the user; Admin never needs those files.
 
 ## What to read next
 
@@ -110,4 +160,4 @@ altastata_functions = AltaStataFunctions.from_credentials(
 | File ops | [HOWTO.md](HOWTO.md) |
 | fsspec, PyTorch, LangChain, S3 | [INTEGRATIONS.md](INTEGRATIONS.md) |
 | API reference | [PYTHON_API.md](PYTHON_API.md) |
-| Enterprise | [ENTERPRISE.md](ENTERPRISE.md) |
+| Enterprise files in Python | [ENTERPRISE.md](ENTERPRISE.md) |

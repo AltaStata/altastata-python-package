@@ -21,6 +21,7 @@ except _PkgNotFound:
 BUNDLED_JAVA_RELEASE = "2026.12.03"
 
 from .altastata_functions import AltaStataFunctions
+from .account_kits import install_admin_kit, install_ciso_kit
 from .account_setup import (
     AccountSetupClient,
     ChangePasswordResult,
@@ -76,6 +77,8 @@ __all__ = [
     'ChangePasswordResult',
     'create_account',
     'change_account_password',
+    'install_admin_kit',
+    'install_ciso_kit',
     'GrpcEndpoint',
     'AltaStataPyTorchDataset',
     'AltaStataTensorFlowDataset'

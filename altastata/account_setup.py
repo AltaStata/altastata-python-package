@@ -15,8 +15,11 @@ Session RPCs (require ``AuthService.LoginV2`` Bearer token):
 Typical flow after ``generate_keys`` / CLI ``altastata account create``:
 
 1. Send ``public.key`` (or PQC public keys) to your org admin.
-2. Admin returns ``*user.properties`` into the same account directory.
-3. Login with ``AltaStataGrpcClient.from_account_dir`` / ``AltaStataFunctions``.
+2. Install the Admin kit: copy ``*user.properties`` (Enterprise also
+   ``license.jwt`` and ``org-ca.pem``) into the account directory, or import
+   the Admin kit zip with ``install_admin_kit``.
+3. RCAPI: also import the CISO zip with ``install_ciso_kit``.
+4. Login with ``AltaStataGrpcClient.from_account_dir`` / ``AltaStataFunctions``.
 
 Change password later with CLI ``altastata account change-password`` or
 ``change_account_password(...)``.

@@ -34,7 +34,8 @@ f = AltaStataFunctions.from_credentials(
 )
 
 # Enterprise / eval: properties + map of files
-# (e.g. private.key, license.jwt, org-ca.pem)
+# RSA/PQC: private.key, license.jwt, org-ca.pem
+# RCAPI: license.jwt, org-ca.pem, and the CISO files; empty password
 f = AltaStataFunctions.from_upload(
     user_properties,
     account_files,
@@ -46,7 +47,7 @@ f = AltaStataFunctions.from_upload(
 |---------|------|
 | `from_account_dir(path, *, password, user_name=None, grpc_endpoint=None, grpc_auto_start_server=True)` | Local host: spawns or connects to gateway with local account folder |
 | `from_credentials(user_properties, private_key_encrypted, *, password, user_name=None, grpc_endpoint=None, grpc_auto_start_server=True)` | Remote/Cloud: sends properties + encrypted private key over gRPC payload |
-| `from_upload(user_properties, account_files, *, password, user_name=None, grpc_endpoint=None, grpc_auto_start_server=True)` | Enterprise/Cloud: sends properties + full account files map over gRPC |
+| `from_upload(user_properties, account_files, *, password, user_name=None, grpc_endpoint=None, grpc_auto_start_server=True)` | Enterprise / RCAPI / Cloud: sends properties + full account files map over gRPC |
 
 Do not call `AltaStataFunctions()` directly.
 

@@ -1,42 +1,23 @@
-# Enterprise mode
+# Enterprise mode (Python)
 
-Two access models — **Community** (uploader owns sharing) vs **Enterprise**
-(CISO / **Custodian** governs access without plaintext). Day-to-day Python
-ops: [HOWTO.md](HOWTO.md). Full write-up (Custodian flow, Admin egress, files):
+Access models, Custodian, PQC, HSM/HPCS/RCAPI:
 [ENTERPRISE.md](https://github.com/AltaStata/sovereign-data-fabric/blob/main/docs/guides/ENTERPRISE.md).
+Account setup: [USER_SETUP_GUIDE.md](USER_SETUP_GUIDE.md).
 
-Account setup: [USER_SETUP_GUIDE.md](USER_SETUP_GUIDE.md). Admin:
-[ADMIN_TOOL_GUIDE](https://github.com/AltaStata/sovereign-data-fabric/blob/main/docs/guides/ADMIN_TOOL_GUIDE.md).
-
----
-
-## What Enterprise unlocks
-
-| Capability | Community | Enterprise (JWT features) |
-|------------|-----------|-------------------------|
-| RSA, AES-256-GCM, Python SDK, S3 / gRPC | Yes | Yes |
-| Users | ≤5 + one org custodian | JWT `seats` (`0` = unlimited) |
-| Certificate signing | AltaStata cloud CA, RSA only | Customer org CA; no `/sign` fallback |
-| **PQC** (ML-KEM, ML-DSA) | No | `pqc` |
-| **HSM / IBM HPCS** | No | `hsm`, `hpcs` |
-| **Custodian mode** (CISO access manager) | Custodian identity only | `custodian` |
-| **Governance** (policy graph, audit) | No | Commercial; `contact@altastata.com` |
-| Runtime files | `*user.properties` | Also `license.jwt`, `org-ca.pem` |
-
-Evaluation / PoC without a commercial contract is Community (RSA) unless AltaStata
-issues a **trial** JWT for Enterprise features. `contact@altastata.com`.
-
----
-
-## Python: account files
+## Account files
 
 Community: keys + `*user.properties` → `from_account_dir` / `from_credentials`.
+Admin sends those properties as a file or inside an Admin kit zip.
 
-Enterprise / eval: also **`license.jwt`** and **`org-ca.pem`**:
+Enterprise / eval: also **`license.jwt`** and **`org-ca.pem`**. Copy the three
+files into the account folder, or import the Admin kit zip
+(`install_admin_kit` / `altastata account import-admin-kit`).
+RCAPI also needs the CISO files (`install_ciso_kit` / `altastata account import-ciso`).
 
 ```python
 from altastata import AltaStataFunctions
 
+# Enterprise RSA / PQC: local private key plus the two Enterprise files
 f = AltaStataFunctions.from_upload(
     user_properties,
     {
@@ -45,6 +26,21 @@ f = AltaStataFunctions.from_upload(
         "org-ca.pem": org_ca_pem_bytes,
     },
     password="your-password",
+)
+
+# RCAPI: Admin files plus CISO files, empty password
+f = AltaStataFunctions.from_upload(
+    user_properties,
+    {
+        "license.jwt": license_jwt_bytes,
+        "org-ca.pem": org_ca_pem_bytes,
+        "rcapi.properties": rcapi_properties_bytes,
+        "rcapi-user.key": rcapi_user_key_bytes,
+        "rcapi-ca.crt": rcapi_ca_crt_bytes,
+        "rcapi-client.crt": rcapi_client_crt_bytes,
+        "rcapi-client.key": rcapi_client_key_bytes,
+    },
+    password="",
 )
 ```
 

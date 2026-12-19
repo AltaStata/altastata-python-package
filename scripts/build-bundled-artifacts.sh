@@ -70,9 +70,11 @@ if [[ -z "${SKIP_GRPC:-}" ]]; then
     echo "==> Building altastata-services uber jar in $MYCLOUD_DIR"
     (cd "$MYCLOUD_DIR" && ./gradlew :altastata-services:shadowJar)
 
-    UBER_JAR="$(ls -1 "$MYCLOUD_DIR"/altastata-services/build/libs/altastata-services-*-uber.jar 2>/dev/null | tail -1 || true)"
-    if [[ -z "$UBER_JAR" || ! -f "$UBER_JAR" ]]; then
-        echo "ERROR: no altastata-services-*-uber.jar produced under $MYCLOUD_DIR/altastata-services/build/libs/" >&2
+    JAVA_VERSION="$(tr -d '[:space:]' < "$MYCLOUD_DIR/VERSION")"
+    UBER_JAR="$MYCLOUD_DIR/altastata-services/build/libs/altastata-services-${JAVA_VERSION}-uber.jar"
+    if [[ -z "$JAVA_VERSION" || ! -f "$UBER_JAR" ]]; then
+        echo "ERROR: no altastata-services-${JAVA_VERSION}-uber.jar under $MYCLOUD_DIR/altastata-services/build/libs/" >&2
+        echo "       leftover jars from another VERSION must not be copied into altastata/lib/." >&2
         exit 1
     fi
 

@@ -196,7 +196,7 @@ class AltaStataFunctions(S3BridgeMixin):
         Args:
             user_properties: Raw ``*user.properties`` text.
             account_files: Dict of basename → bytes/str (``private.key``,
-                ``license.jwt``, ``org-ca.pem``, …).
+                ``license.jwt``, ``org-ca.pem``, RCAPI CISO files, …).
         """
         _warn_deprecated_factory_kwargs(deprecated)
         endpoint = grpc_endpoint or GrpcEndpoint()

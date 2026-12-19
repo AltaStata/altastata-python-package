@@ -45,7 +45,7 @@ If you prefer to drive each build yourself:
 1. Build the unified services uber jar in `altastata-services`:
    ```bash
    (cd ../sovereign-data-fabric && ./gradlew :altastata-services:shadowJar)
-   cp ../sovereign-data-fabric/altastata-services/build/libs/altastata-services-*-uber.jar altastata/lib/
+   cp ../sovereign-data-fabric/altastata-services/build/libs/altastata-services-$(cat ../sovereign-data-fabric/VERSION)-uber.jar altastata/lib/
    # BouncyCastle is externalized as signed JCE jars referenced from the
    # uber jar manifest Class-Path; co-locate them alongside the uber jar:
    cp ../sovereign-data-fabric/altastata-services/build/libs/lib/bc*.jar altastata/lib/
@@ -82,8 +82,10 @@ the gRPC path. See **[USER_SETUP_GUIDE.md](USER_SETUP_GUIDE.md)**.
 ### Account setup CLI / SDK (no Desktop UI)
 
 CLI: `altastata help`, `altastata account create`, `altastata account change-password`,
+`altastata account import-admin-kit`, `altastata account import-ciso`,
 `altastata grpc-server`, `altastata mcp`.
-SDK: `create_account`, `change_account_password`.
+SDK: `create_account`, `change_account_password`, `install_admin_kit`,
+`install_ciso_kit`. Setup details: [USER_SETUP_GUIDE.md](USER_SETUP_GUIDE.md).
 
 See **[USER_SETUP_GUIDE.md](https://github.com/AltaStata/altastata-python-package/blob/main/docs/guides/USER_SETUP_GUIDE.md)**. When `account_setup.proto`
 changes in the Java repo, sync and regenerate:

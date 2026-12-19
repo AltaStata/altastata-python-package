@@ -178,6 +178,10 @@ class AltaStataGrpcClient:
         Calls ``AuthService.LoginV2`` with ``user_account_directory`` so the
         gateway reads ``*user.properties`` and private key material from disk
         (RSA ``private.key``, PQC private keys, HPCS ``hpcs-privkey.blob``, etc.).
+        Enterprise folders also hold ``license.jwt`` and ``org-ca.pem``.
+        RCAPI folders also hold ``rcapi.properties`` and the four CISO
+        credential files. Those files may be copied in by hand or unpacked
+        from an Admin kit zip / CISO zip.
 
         ``client_hint`` defaults to a freshly minted, per-instance UUID
         prefixed with ``altastata-python-package/`` so two clients in the
@@ -280,7 +284,9 @@ class AltaStataGrpcClient:
         Create a gRPC client via LoginV2 upload map (basename → content).
 
         Typical keys: ``private.key``, ``license.jwt``, ``org-ca.pem``,
-        HPCS/PQC material. Same shape as on-disk account folders.
+        HPCS/PQC material, and for RCAPI ``rcapi.properties``,
+        ``rcapi-user.key``, ``rcapi-ca.crt``, ``rcapi-client.crt``,
+        ``rcapi-client.key``. Same shape as on-disk account folders.
         """
         if password is None:
             raise ValueError("password is required for AuthService.LoginV2")

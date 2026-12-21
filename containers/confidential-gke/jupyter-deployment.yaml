@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: jupyter-datascience
-        image: ghcr.io/altastata/jupyter-datascience-amd64:20261203.1
+        image: ghcr.io/altastata/jupyter-datascience-amd64:20270104.1
         ports:
         - containerPort: 8888
         env:

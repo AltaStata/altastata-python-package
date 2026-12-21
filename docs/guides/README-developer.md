@@ -212,10 +212,10 @@ Full guide: [containers/jupyter/README-Docker.md](../../containers/jupyter/READM
 
 The Docker image version is centrally managed in `version.sh`. To update the version:
 
-1. Edit `version.sh` and update the `VERSION` variable
-2. Run `./update-version.sh` to sync the version to all configuration files
+1. Edit `version.sh` and update `JUPYTER_VERSION` (the Jupyter Docker image tag). PyPI version comes from `setup.py` as `ALTASTATA_PYPI_VERSION`.
+2. Run `./update-version.sh` to write `VERSION` (`JUPYTER_VERSION`) and `ARCH` into `.env` for Compose.
 
-All build scripts automatically use the version from `version.sh`.
+`source version.sh` sets `JUPYTER_VERSION`, not `VERSION`. Build and push scripts read `version.sh` directly. Compose reads `VERSION` from `.env` after `./update-version.sh`.
 
 ### Multi-Architecture Support
 
@@ -233,8 +233,8 @@ is built separately using `containers/jupyter/Dockerfile.s390x`.
 ./containers/jupyter/push-to-ghcr.sh
 
 # This creates:
-# - ghcr.io/altastata/jupyter-datascience-arm64:${VERSION}
-# - ghcr.io/altastata/jupyter-datascience-amd64:${VERSION}
+# - ghcr.io/altastata/jupyter-datascience-arm64:${JUPYTER_VERSION}
+# - ghcr.io/altastata/jupyter-datascience-amd64:${JUPYTER_VERSION}
 ```
 
 ### Running the Container
@@ -268,7 +268,7 @@ docker run \
   -p 8888:8888 \
   -v ~/.altastata:/opt/app-root/src/.altastata:rw \
   -v ~/Desktop:/opt/app-root/src/Desktop:rw \
-  ghcr.io/altastata/jupyter-datascience-arm64:${VERSION}   # or jupyter-datascience-amd64
+  ghcr.io/altastata/jupyter-datascience-arm64:${JUPYTER_VERSION}   # or jupyter-datascience-amd64
 ```
 
 **Option C: Local build with docker-compose**

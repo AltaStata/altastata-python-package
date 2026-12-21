@@ -19,7 +19,7 @@ with fs.open("Public/readme.txt", "r") as fh:
     print(fh.read())
 ```
 
-Works with pandas, dask, and other fsspec consumers. See [examples/fsspec-example/](examples/fsspec-example/).
+Works with pandas, dask, and other fsspec consumers. See [examples/fsspec-example/](../../examples/fsspec-example/).
 
 ---
 
@@ -41,7 +41,7 @@ with fs.open("Public/docs/policy.txt", "r") as fh:
     docs = [Document(page_content=fh.read(), metadata={"source": "Public/docs/policy.txt"})]
 ```
 
-TextLoader, DirectoryLoader, and other LangChain loaders work via the altastata:// fsspec protocol once the filesystem is registered — see [examples/fsspec-example/](examples/fsspec-example/) and full RAG pipelines in [examples/rag-example/](examples/rag-example/).
+TextLoader, DirectoryLoader, and other LangChain loaders work via the altastata:// fsspec protocol once the filesystem is registered — see [examples/fsspec-example/](../../examples/fsspec-example/) and full RAG pipelines in [examples/rag-example/](../../examples/rag-example/).
 
 ### Integration with AI Agents
 
@@ -121,7 +121,7 @@ register_altastata_functions_for_pytorch(f, "my_account")
 dataset = AltaStataPyTorchDataset("my_account", root_dir="Public/", file_pattern="*.jpg")
 ```
 
-See [examples/pytorch-example/](examples/pytorch-example/).
+See [examples/pytorch-example/](../../examples/pytorch-example/).
 
 ---
 
@@ -140,7 +140,7 @@ dataset = AltaStataTensorFlowDataset(
 )
 ```
 
-See [examples/tensorflow-example/](examples/tensorflow-example/).
+See [examples/tensorflow-example/](../../examples/tensorflow-example/).
 
 ---
 
@@ -161,7 +161,7 @@ f.add_event_listener(on_event)
 
 SHARE and DELETE events also appear in the Web UI User Console and via gRPC `EventsService.Watch`.
 
-See [examples/event-listener-example/](examples/event-listener-example/).
+See [examples/event-listener-example/](../../examples/event-listener-example/).
 
 ---
 

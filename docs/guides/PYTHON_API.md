@@ -179,5 +179,5 @@ Always call `shutdown()` (or use a `try`/`finally`) in long-running apps when do
 ## Related
 
 - **fsspec:** `from altastata.fsspec import create_filesystem` — [INTEGRATIONS.md § fsspec](INTEGRATIONS.md#fsspec)
-- **PyTorch / TensorFlow:** [INTEGRATIONS.md](INTEGRATIONS.md) + [`examples/`](examples/)
+- **PyTorch / TensorFlow:** [INTEGRATIONS.md](INTEGRATIONS.md) + [`examples/`](../../examples/)
 - **gRPC (advanced):** most apps should stay on `AltaStataFunctions`. For remote/JS clients or proto-level control, see protos under `proto/altastata/grpc/v1/` and `AltaStataGrpcClient` in the package source. Java-side services: [sovereign-data-fabric `altastata-grpc`](https://github.com/AltaStata/sovereign-data-fabric/tree/main/altastata-grpc).

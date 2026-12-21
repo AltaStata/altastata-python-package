@@ -290,7 +290,7 @@ for chunk in bobAmazon.get_input_stream(
 When someone **shares** a file with you or **deletes** a version you can see,
 the client fires `SHARE` / `DELETE`. The payload is the cloud path (often with
 a version suffix). Keep the process running. Runnable pair:
-[examples/event-listener-example](examples/event-listener-example/).
+[examples/event-listener-example](../../examples/event-listener-example/).
 
 ```python
 def on_event(name, data):

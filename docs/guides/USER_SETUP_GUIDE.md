@@ -11,7 +11,7 @@ Desktop UI and Admin Tool:
 ·
 [ADMIN_TOOL_GUIDE](https://github.com/AltaStata/sovereign-data-fabric/blob/main/docs/guides/ADMIN_TOOL_GUIDE.md).
 RCAPI on the HSM host:
-[RCAPI_SETUP.md](https://github.com/AltaStata/sovereign-data-fabric/blob/main/altastata-admin/scripts/RCAPI_SETUP.md).
+[RCAPI_SETUP.md](https://github.com/AltaStata/sovereign-data-fabric/blob/main/docs/guides/RCAPI_SETUP.md).
 
 Put the files in `~/.altastata/accounts/<name>/`. The folder name is yours
 to choose. The zip file name is only a delivery label.
